@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Radar</title>
+<style>
+:root{color-scheme:light dark;--bg:#f7f5f0;--card:#fff;--ink:#22252a;--soft:#656b73;--accent:#2f6f6a;--line:#e2ded5}
+@media(prefers-color-scheme:dark){:root{--bg:#17191c;--card:#21242a;--ink:#e8e6e1;--soft:#a4a9b1;--accent:#7cc4bc;--line:#333840}}
+body{font:18px/1.65 Verdana,system-ui,sans-serif;background:var(--bg);color:var(--ink);max-width:680px;margin:0 auto;padding:1.5rem 1rem 7rem}
+body.big{font-size:21px}
+h1{font-size:1.4rem;margin:0}h2{font-size:1.1rem;margin:2.5rem 0 .5rem}
+a{color:var(--accent)}small,.hint,.time{color:var(--soft);font-size:.8em}small{display:block}
+ul{padding-left:1.1rem}li{margin-bottom:.9rem}
+.step,details,.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:1rem 1.2rem;margin:1rem 0}
+.step.done{opacity:.55}.step.done>:not(label){display:none}
+.time{float:right}input[type=checkbox]{width:1.2em;height:1.2em;vertical-align:-.2em;accent-color:var(--accent)}
+button{font:inherit;font-size:.8em;background:transparent;color:var(--accent);border:1px solid var(--accent);border-radius:8px;padding:.35rem .8rem;cursor:pointer}
+.row{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:.6rem}
+progress{width:100%;height:.7rem;accent-color:var(--accent)}
+summary{cursor:pointer}summary small{display:inline;margin-left:.4rem}
+textarea{box-sizing:border-box;width:100%;min-height:5rem;font:inherit;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:.6rem}
+.dot{display:inline-block;width:.5em;height:.5em;border-radius:50%;background:var(--accent);margin-right:.4em}
+#bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:.7rem;text-align:center}
+#bar button{margin-left:.8rem}[hidden]{display:none!important}
+
+/* glassmorphism */
+:root{--ink:#16202e;--soft:#3d4a5c;--accent:#1d4f91;--glass:rgba(255,255,255,.55);--edge:rgba(255,255,255,.75);--shadow:rgba(31,52,90,.16);--solid:#eef2fb}
+@media(prefers-color-scheme:dark){:root{--ink:#eef2fa;--soft:#c3ccdc;--accent:#a8d0ff;--glass:rgba(24,30,48,.55);--edge:rgba(255,255,255,.14);--shadow:rgba(0,0,0,.45);--solid:#1b2133}}
+html{min-height:100%;background:var(--solid)}
+body{background:transparent}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:
+ radial-gradient(circle at 12% 18%,#9ec5ff 0,transparent 42%),
+ radial-gradient(circle at 88% 22%,#d9b8ff 0,transparent 40%),
+ radial-gradient(circle at 22% 85%,#a6ecd9 0,transparent 45%),
+ radial-gradient(circle at 82% 82%,#ffd0c2 0,transparent 40%),#e9eefb}
+@media(prefers-color-scheme:dark){body::before{background:
+ radial-gradient(circle at 12% 18%,#23467f 0,transparent 45%),
+ radial-gradient(circle at 88% 22%,#4b2f78 0,transparent 42%),
+ radial-gradient(circle at 22% 85%,#14584f 0,transparent 45%),
+ radial-gradient(circle at 82% 82%,#5c2f45 0,transparent 40%),#0f1320}}
+.step,details,.box,#bar{background:var(--glass);border:1px solid var(--edge);box-shadow:0 8px 28px var(--shadow);-webkit-backdrop-filter:blur(18px) saturate(140%);backdrop-filter:blur(18px) saturate(140%)}
+.step,details,.box{border-radius:20px}
+#bar{left:1rem;right:1rem;bottom:1rem;max-width:640px;margin:0 auto;border-radius:18px}
+button{background:var(--glass);border:1px solid var(--edge);box-shadow:0 2px 8px var(--shadow);border-radius:999px;color:var(--accent)}
+button:hover{border-color:var(--accent)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+textarea{background:var(--glass);border-color:var(--edge);border-radius:14px}
+.step.done{opacity:.65}
+@media(prefers-reduced-transparency:reduce){body::before{display:none}.step,details,.box,#bar,button,textarea{background:var(--solid);border-color:var(--soft);-webkit-backdrop-filter:none;backdrop-filter:none}}
+
+/* tabs and cards */
+body{max-width:760px;padding:1rem 1rem 6rem}
+header{display:flex;justify-content:space-between;align-items:center;gap:1rem}
+nav{display:flex;flex-wrap:wrap;gap:.4rem;margin:.8rem 0}
+nav button,.chips button,.steps button{font-size:.78em}
+button[aria-selected=true],button[aria-pressed=true]{background:var(--accent);color:var(--solid);border-color:var(--accent)}
+.chips,.steps{display:flex;flex-wrap:wrap;gap:.4rem;margin:.5rem 0}
+.card{min-height:15rem;display:flex;flex-direction:column;touch-action:pan-y}
+.card h2{margin:.4rem 0;font-size:1.15rem}.card p{margin:.4rem 0}.card>.row{margin-top:auto;padding-top:.8rem;align-items:center}.card .row .row{margin:0}
+.nav{display:flex;justify-content:space-between;align-items:center;gap:.5rem}
+button:disabled{opacity:.4;cursor:default}
+
+input[type=search]{box-sizing:border-box;width:100%;font:inherit;font-size:.85em;color:var(--ink);background:var(--glass);border:1px solid var(--edge);border-radius:999px;padding:.5rem 1rem}
+
+/* grid */
+body{max-width:1280px}
+nav{position:sticky;top:0;z-index:5;padding:.5rem;border-radius:18px;background:var(--glass);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,20rem),1fr));gap:.9rem}
+.grid .card{min-height:0;margin:0;font-size:.85em}
+.grid .card h3{margin:.3rem 0;font-size:1.05em;line-height:1.4}
+.grid .card p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.grid .card.expanded p{display:block}
+.card.opened{opacity:.6}
+section>h2{margin:1.6rem 0 .6rem}
+select{font:inherit;font-size:.8em;color:var(--ink);background:var(--solid);border:1px solid var(--edge);border-radius:999px;padding:.4rem .7rem}
+</style>
+<body>
+<header><h1 id="heading"></h1><span class="row"><select id="when" aria-label="Which days to show"></select> <button id="size" type="button">Text size</button></span></header>
+<progress id="progress" max="3" value="0"></progress>
+<nav id="tabs" role="tablist"></nav>
+<main id="view" role="tabpanel"></main>
+<div id="bar" hidden><span id="clock" aria-live="polite"></span><button id="stop" type="button">Stop</button></div>
+<script type="application/json" id="data">__DATA__</script>
+<script>
+const A = JSON.parse(document.getElementById("data").textContent), day = A.latest, $ = q => document.querySelector(q);
+const dates = Object.keys(A.days).sort().reverse();
+let D = A.days[day], when = day;
+// one saved day, or several merged with repeats removed, newest first
+function choose(value) {
+  when = value;
+  if (A.days[value]) { D = A.days[value]; return }
+  const since = value === "all" ? "" : new Date(Date.parse(day) - (Number(value) - 1) * 864e5).toISOString().slice(0, 10);
+  const picked = dates.filter(d => d >= since);
+  D = {...A.days[day], errors: [], tabs: A.days[day].tabs.map((t, n) => {
+    const seen = new Set(), items = [];
+    for (const d of picked) for (const i of A.days[d].tabs[n]?.items || [])
+      if (!seen.has(i.url + i.title)) { seen.add(i.url + i.title); items.push({...i, new: i.new && d === day, info: i.info + " | collected " + d}) }
+    return {...t, title: t.title.replace(" today", ""), items};
+  })};
+}
+const get = (k, d) => { try { return JSON.parse(localStorage.getItem("radar:" + k)) ?? d } catch { return d } };
+const set = (k, v) => { try { localStorage.setItem("radar:" + k, JSON.stringify(v)) } catch {} };
+function el(tag, props = {}, ...kids) {
+  const n = Object.assign(document.createElement(tag), props); n.append(...kids.filter(Boolean)); return n;
+}
+const button = (text, onclick, props = {}) => el("button", {type: "button", textContent: text, onclick, ...props});
+
+const done = get(day, {});
+let tab = "All", step = Math.max(0, D.steps.findIndex(s => !done[s.key])), pos = {}, filter = {}, keys = {};
+const names = ["All", ...D.tabs.map(t => t.name), "Focus", "Saved", "Brain dump"];
+const ranges = [["7", "Last 7 days"], ["30", "Last 30 days"], ["all", "Everything saved"]];
+$("#when").replaceChildren(...[...ranges, ...dates.map(d => [d, d === day ? "Today, " + d : d])].map(([value, textContent]) => el("option", {value, textContent})));
+$("#when").value = day;
+$("#when").onchange = e => { choose(e.target.value); filter = {}; pos = {}; draw() };
+const period = () => A.days[when] ? "on " + when : when === "all" ? "across all saved days" : "in the last " + when + " days";
+
+function select(name) { tab = name; draw() }
+function drawTabs() {
+  const saved = get("saved", []).length;
+  $("#tabs").replaceChildren(...names.map(n =>
+    button(n === "Saved" && saved ? "Saved (" + saved + ")" : n, () => select(n), {role: "tab", ariaSelected: String(n === tab)})));
+  const count = D.steps.filter(s => done[s.key]).length;
+  $("#progress").value = count; $("#progress").title = count + " of 3 steps done";
+}
+
+function save(item) {
+  const list = get("saved", []);
+  if (item.url && !list.some(i => i.url === item.url)) { list.unshift({title: item.title, url: item.url, info: item.info, text: item.text}); set("saved", list) }
+}
+const isSaved = item => get("saved", []).some(i => i.url === item.url);
+function open(item) { if (item.url.startsWith("https://")) window.open(item.url, "_blank", "noopener,noreferrer") }
+
+const asSaved = i => ({info: "", text: "", ...i});
+
+function tile(item) {
+  const opened = get("opened", []);
+  const card = el("article", {className: "box card" + (opened.includes(item.url) ? " opened" : "")});
+  const title = item.url.startsWith("https://")
+    ? el("a", {href: item.url, target: "_blank", rel: "noopener noreferrer", textContent: item.title}) : el("span", {textContent: item.title});
+  title.onclick = () => { set("opened", [item.url, ...get("opened", []).filter(u => u !== item.url)].slice(0, 500)); card.classList.add("opened") };
+  const keep = button(tab === "Saved" ? "Remove" : isSaved(item) ? "Saved ✓" : "Save", () => {
+    if (tab === "Saved") { set("saved", get("saved", []).filter(x => x.url !== item.url)); draw() }
+    else { save(item); keep.textContent = "Saved ✓"; drawTabs() }
+  }, {disabled: !item.url});
+  const more = item.text.length > 120 ? button("More", () => { more.textContent = card.classList.toggle("expanded") ? "Less" : "More" }) : null;
+  card.append(el("small", {textContent: (item.new ? "● New | " : "") + item.info}), el("h3", {}, title),
+    item.text ? el("p", {textContent: item.text}) : "", el("div", {className: "row"}, keep, more));
+  return card;
+}
+const grid = items => items.length ? el("div", {className: "grid"}, ...items.map(tile)) : el("p", {textContent: "Nothing here yet."});
+
+function searchBox(key, label, redraw) {
+  const box = el("input", {type: "search", placeholder: "Search " + label, value: filter[key] || ""});
+  box.setAttribute("aria-label", "Search " + label);
+  box.oninput = () => { filter[key] = box.value; redraw() };
+  return box;
+}
+const found = (items, key) => items.filter(i => (i.title + " " + i.info + " " + i.text).toLowerCase().includes((filter[key] || "").toLowerCase()));
+
+// everything collected today, on one page
+function everything() {
+  const results = el("div");
+  const redraw = () => {
+    const parts = D.tabs.map(t => ({t, items: found(t.items, "qAll")}));
+    const jumps = el("div", {className: "chips"}, ...parts.map(({t, items}) =>
+      button(t.name + " " + items.length, () => document.getElementById("sec-" + t.name).scrollIntoView())));
+    results.replaceChildren(jumps, ...parts.map(({t, items}) =>
+      el("section", {id: "sec-" + t.name}, el("h2", {textContent: t.title + " (" + items.length + ")"}), grid(items))));
+  };
+  redraw();
+  const total = D.tabs.reduce((n, t) => n + t.items.length, 0);
+  return el("div", {}, el("p", {className: "hint", textContent: total + " items collected " + period() + ". Opened ones fade."}),
+    searchBox("qAll", "everything", redraw), results);
+}
+
+// the focus view shows one card at a time
+function deck(id, items, extra) {
+  if (!items.length) return el("div", {className: "box"}, el("p", {textContent: "Nothing here yet."}));
+  const i = pos[id] = Math.min(Math.max(pos[id] || 0, 0), items.length - 1), item = items[i];
+  const go = d => { pos[id] = Math.min(Math.max(i + d, 0), items.length - 1); draw() };
+  keys = {ArrowLeft: () => go(-1), ArrowRight: () => go(1)};
+  const card = tile(item);
+  card.querySelector(".row").append(extra);
+  return el("div", {}, card, el("div", {className: "nav"},
+    button("← Back", () => go(-1), {disabled: i === 0}),
+    el("small", {textContent: (i + 1) + " of " + items.length}),
+    button("Next →", () => go(1), {disabled: i === items.length - 1})));
+}
+
+function today() {
+  const s = D.steps[step], count = D.steps.filter(x => done[x.key]).length;
+  const picker = el("div", {className: "steps"}, ...D.steps.map((x, n) =>
+    button((done[x.key] ? "✓ " : (n + 1) + ". ") + x.label, () => { step = n; draw() }, {ariaPressed: String(n === step)})));
+  const finish = button(done[s.key] ? "Undo done" : "Done ✓", () => {
+    done[s.key] = !done[s.key]; set(day, done);
+    const days = get("days", []).filter(d => d !== day);
+    if (D.steps.some(x => done[x.key])) days.push(day);
+    set("days", days);
+    if (done[s.key]) { const next = D.steps.findIndex(x => !done[x.key]); if (next >= 0) step = next }
+    draw();
+  });
+  const days = get("days", []).length;
+  const message = (count === 0 ? "Start with one. Five minutes." : count < 3 ? count + " done. That already counts." : "All done for today. You can close this page.")
+    + (days ? " Days you showed up: " + days + "." : "");
+  return el("div", {}, picker, el("p", {textContent: message}), el("p", {className: "hint", textContent: s.hint}),
+    deck("step-" + s.key, s.items, el("span", {className: "row"}, button("Start " + s.min + " min", () => timer(s.min)), finish)));
+}
+
+function category(t) {
+  const group = i => i.info.split(" | ")[0];
+  const groups = ["Papers", "News"].includes(t.name) ? [...new Set(t.items.map(group))] : [];
+  const results = el("div"), chips = el("div", {className: "chips"});
+  const redraw = () => {
+    const f = filter[t.name] || "All";
+    if (groups.length > 1) chips.replaceChildren(...["All", ...groups].map(g =>
+      button(g, () => { filter[t.name] = g; redraw() }, {ariaPressed: String(g === f)})));
+    results.replaceChildren(grid(found(t.items, "q" + t.name).filter(i => f === "All" || group(i) === f)));
+  };
+  redraw();
+  return el("div", {}, el("p", {className: "hint", textContent: t.title + " (" + t.items.length + ")"}),
+    searchBox("q" + t.name, t.name.toLowerCase(), redraw), chips, results);
+}
+
+function dump() {
+  const area = el("textarea", {value: get("park", ""), rows: 10});
+  area.setAttribute("aria-label", "Brain dump"); area.oninput = () => set("park", area.value);
+  return el("div", {className: "box"}, el("p", {className: "hint", textContent: "Park side ideas here, then go back to your step. Stays in this browser."}), area);
+}
+
+function draw() {
+  keys = {}; drawTabs();
+  const view = tab === "All" ? everything() : tab === "Focus" ? today() : tab === "Saved" ? grid(get("saved", []).map(asSaved)) :
+    tab === "Brain dump" ? dump() : category(D.tabs.find(t => t.name === tab) || {name: tab, title: tab, items: []});
+  const warn = D.errors.length ? el("p", {className: "hint", textContent: "Some sources failed: " + D.errors.join("; ")}) : null;
+  $("#view").replaceChildren(...[warn, view].filter(Boolean));
+}
+
+document.addEventListener("keydown", e => {
+  if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.("input,textarea")) return;
+  const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+  if (keys[k]) { e.preventDefault(); keys[k]() }
+  else if (/^[1-9]$/.test(k)) select(names[k - 1]);
+});
+
+let tick;
+function stop() { clearInterval(tick); $("#bar").hidden = true; document.title = "AI Radar " + day }
+function timer(minutes) {
+  stop(); const end = Date.now() + minutes * 60000; $("#bar").hidden = false;
+  const show = () => {
+    const left = Math.max(0, Math.round((end - Date.now()) / 1000));
+    const text = left ? Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0") : "Time is up. Stretch, drink water, then decide.";
+    $("#clock").textContent = text; document.title = left ? text + " focus" : "Time is up";
+    if (!left) clearInterval(tick);
+  };
+  show(); tick = setInterval(show, 1000);
+}
+$("#stop").onclick = stop;
+document.body.classList.toggle("big", get("big", false));
+$("#size").onclick = () => set("big", document.body.classList.toggle("big"));
+$("#heading").textContent = "AI Radar";
+document.title = "AI Radar " + day;
+draw();
+</script>

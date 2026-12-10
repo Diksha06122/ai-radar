@@ -1,0 +1,94 @@
+{
+  "limit": 6,
+  "github_days": 14,
+  "papers_per_topic": 10,
+  "posts_per_feed": 5,
+  "topics": {
+    "Agents": [
+      "agent",
+      "tool use",
+      "tool calling"
+    ],
+    "Vision and video": [
+      "vision",
+      "image",
+      "video",
+      "diffusion"
+    ],
+    "Robotics": [
+      "robot",
+      "embodied"
+    ],
+    "Speech and audio": [
+      "text-to-speech",
+      "TTS",
+      "speech",
+      "audio"
+    ],
+    "LLMs": [
+      "LLM",
+      "language model",
+      "reasoning",
+      "retrieval"
+    ],
+    "Efficiency": [
+      "quantization",
+      "distillation",
+      "on-device",
+      "inference"
+    ]
+  },
+  "arxiv_query": "cat:cs.AI OR cat:cs.CL OR cat:cs.CV OR cat:cs.LG OR cat:cs.RO OR cat:cs.SD OR cat:eess.AS",
+  "news_keywords": [
+    "AI",
+    "LLM",
+    "GPT",
+    "Claude",
+    "Gemini",
+    "OpenAI",
+    "Anthropic",
+    "DeepMind",
+    "Mistral",
+    "Llama",
+    "Qwen",
+    "DeepSeek",
+    "Hugging Face",
+    "machine learning",
+    "neural",
+    "agent"
+  ],
+  "news_feeds": {
+    "Hugging Face blog": "https://huggingface.co/blog/feed.xml",
+    "OpenAI": "https://openai.com/news/rss.xml",
+    "Google DeepMind": "https://deepmind.google/blog/rss.xml",
+    "GitHub blog": "https://github.blog/feed/"
+  },
+  "hf_searches": [
+    {
+      "sort": "trendingScore"
+    },
+    {
+      "pipeline_tag": "text-generation",
+      "sort": "trendingScore"
+    },
+    {
+      "pipeline_tag": "text-to-speech",
+      "sort": "trendingScore"
+    }
+  ],
+  "github_queries": [
+    "topic:llm",
+    "topic:ai-agents",
+    "topic:computer-vision",
+    "topic:machine-learning",
+    "topic:text-to-speech"
+  ],
+  "subreddits": [
+    "LocalLLaMA",
+    "MachineLearning",
+    "artificial",
+    "singularity",
+    "LLMDevs"
+  ],
+  "keep_days": 90
+}
